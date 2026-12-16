@@ -1,4 +1,4 @@
-# PRD — Portfolio Demo-First Conversion
+# PRD - Portfolio Demo-First Conversion
 
 Status: **In progress** · Owner: trefeon · Date: 2026-08-07
 
@@ -14,16 +14,15 @@ into a **portfolio demo** that:
 - keeps the **real full-stack code in the repo as clearly-marked reference only**
   (visible on GitHub for credibility, never built or deployed by the default path).
 
-The repo documentation suite is rebuilt from scratch for **AI-agent-driven
-development**: every doc an agent needs to understand, run, extend, and verify this
-project without asking a human.
+The repo documentation suite is rebuilt so contributors and reviewers can
+understand, run, extend, and verify this project without guesswork.
 
 ## 2. Context (current state)
 
 | Layer                                     | Today                                                                                   | Target                                                                                |
 | ----------------------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
 | Default `docker compose up`               | `docker-compose.yml` = api + web + **Postgres** + autoheal                              | `docker-compose.yml` = **web + mock-api only**                                        |
-| Heavy compose                             | —                                                                                       | moved to `docker-compose.full.yml`, banner: _reference only, not deployed_            |
+| Heavy compose                             | -                                                                                       | moved to `docker-compose.full.yml`, banner: _reference only, not deployed_            |
 | `docker-compose.demo.yml` / `demo-db.yml` | redundant / semi-heavy                                                                  | **deleted** (folded into the two files above)                                         |
 | `scripts/deploy-ops.sh`                   | modes `demo-db` / `prod`, remote preflight **requires** `DB_PASS` + `JWT_SECRET`        | default mode `demo` (no secrets needed); full-stack modes kept but gated as reference |
 | `scripts/deploy.js` / `deploy-check.js`   | reference `docker-compose.demo.yml` etc.                                                | point at the new light default; prod path points at `docker-compose.full.yml`         |
@@ -35,7 +34,7 @@ Already in place (do not rebuild): `mock-api/server.js` (99 endpoints, faker dat
 single `demo` / `demo123` account), demo login quick-select, `/about` portfolio page,
 `isDemoMode` flag (`apps/web/src/lib/appMode.ts`, `VITE_APP_MODE=demo`), nginx
 `/api` → `api:3000` proxy (satisfied by the mock-api network alias `api`),
-`apps/web/nginx.conf`, web Dockerfile, `apps/api/AGENTS.md`.
+`apps/web/nginx.conf`, and web Dockerfile.
 
 ## 3. User stories
 
@@ -44,20 +43,20 @@ single `demo` / `demo123` account), demo login quick-select, `/about` portfolio 
    `demo` / `demo123`.
 2. As a **developer cloning the repo**, `docker compose up -d --build` boots the
    whole demo (web + mock-api) with **no .env, no DB, no secrets**.
-3. As an **AI agent**, I read `AGENTS.md` + `docs/` and know exactly: what this
+3. As a **contributor**, I read `README.md` + `docs/` and know exactly: what this
    project is, what is demo vs real, every command, every convention, and how to
-   verify a change — without asking the human.
+   verify a change.
 4. As the **author**, my GitHub repo still shows the real full-stack code
    (`apps/api`, migrations, RBAC, security work) as reference, and the docs explain
    that the deployed demo intentionally runs light.
 
 ## 4. Non-goals (out of scope)
 
-- No deploy this round (user deploys later; target stays acerblue).
+- No deploy this round (deployment to a target SSH host happens separately).
 - No rewrite of the mock-api or the frontend data layer.
 - No deletion of `apps/api`, `packages/`, or real-stack history.
 - No new features; no UI redesign; no dependency upgrades.
-- `.gemini/settings.json` is tool config, not a doc — not recreated.
+- `.gemini/settings.json` is tool config, not a doc - not recreated.
 
 ## 5. Deliverables
 
@@ -67,7 +66,7 @@ single `demo` / `demo123` account), demo login quick-select, `/about` portfolio 
   `docker-compose.demo.yml` content (keep mock-api network alias `api` so
   nginx.conf works unchanged). Healthchecks retained.
 - `docker-compose.full.yml` → current `docker-compose.yml` (api + web + Postgres +
-  autoheal) with a large banner comment: _REAL FULL STACK — REFERENCE ONLY, NOT
+  autoheal) with a large banner comment: _REAL FULL STACK - REFERENCE ONLY, NOT
   DEPLOYED FOR THE PORTFOLIO DEMO_.
 - Delete `docker-compose.demo.yml` and `docker-compose.demo-db.yml`.
 - `scripts/deploy-ops.sh`:
@@ -95,18 +94,16 @@ single `demo` / `demo123` account), demo login quick-select, `/about` portfolio 
 | File                                    | Purpose                                                                                                                                                                                |
 | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `README.md` (root)                      | Portfolio-first entry: screenshot, one-liner, demo disclosure, demo creds, 2-command quickstart, tech stack (demo runtime + real stack reference), links to `docs/`                    |
-| `AGENTS.md` (root)                      | The agent contract: project identity, demo-first stance, commands, architecture map (demo vs real), conventions, verification workflow, do/don't rules                                 |
-| `docs/prd.md`                           | This file — product brief, stories, acceptance criteria                                                                                                                                |
+| `docs/prd.md`                           | This file - product brief, stories, acceptance criteria                                                                                                                                |
 | `docs/architecture.md`                  | Both architectures: deployed demo runtime (web → mock-api, nginx proxy) and real full stack (reference), repo layout, data flow, decision notes                                        |
-| `docs/portfolio.md`                     | The portfolio story (recreate from the deleted `PORTFOLIO.md` content — all 18 documented feature surfaces — 17 story cards plus the Login screen — routes, metrics, technical notes)  |
+| `docs/portfolio.md`                     | The portfolio story (recreate from the deleted `PORTFOLIO.md` content - all 18 documented feature surfaces - 17 story cards plus the Login screen - routes, metrics, technical notes)  |
 | `docs/security.md`                      | Demo boundaries (no real data, no secrets, single demo account) + summary of the completed security remediation (media traversal, SQLi, tenant isolation, auth hardening) as reference |
 | `docs/development.md`                   | Human + agent dev guide: run demo locally (dev server + mock-api), add a page, add a mock endpoint (faker patterns), run tests/e2e, build, deploy light, debug                         |
-| `docs/research.md`                      | Concise research log: build-speed audit findings (zstd/BuildKit, slow layer export on acerblue), security audit outcomes, why demo-first                                               |
+| `docs/research.md`                      | Concise research log: build-speed audit findings (zstd/BuildKit, slow layer export on low-powered hardware), security audit outcomes, why demo-first                                   |
 | `docs/adr/0001-portfolio-demo-first.md` | ADR: context, decision (demo default, real stack reference), alternatives (static Vercel export, full deletion), consequences                                                          |
-| `TODO.md` (root)                        | This conversion's checkable task list (agent-driven development artifact)                                                                                                              |
 
 All docs must be **accurate against the final code state** (scripts, commands,
-container names, creds) — docs are written _after_ the code slice lands.
+container names, creds) - docs are written _after_ the code slice lands.
 
 ## 6. Acceptance criteria
 
@@ -119,7 +116,7 @@ container names, creds) — docs are written _after_ the code slice lands.
 5. Mock-api boots standalone (`node mock-api/server.js`) and serves
    `POST /api/auth/login` (demo/demo123) + `GET /api/dashboard/summary`.
 6. Web demo e2e suite (`pnpm test:e2e:demo`) is green against mock-api.
-7. `README.md`, `AGENTS.md`, and all `docs/*` exist, are internally consistent,
+7. `README.md` and all `docs/*` exist, are internally consistent,
    and every command/path/cred they mention works as documented.
 8. No reference to deleted compose files remains anywhere in scripts or docs
    (grep for `docker-compose.demo` returns nothing).
@@ -127,8 +124,6 @@ container names, creds) — docs are written _after_ the code slice lands.
 
 ## 7. Risks / notes
 
-- No local Docker on the dev machine → compose verified via YAML parse + config
-  review; full container-level proof happens when the user deploys to acerblue.
-- The old docs were deleted in the working tree (unstaged); recreating them will
-  show as modifications in git — expected.
-- `apps/api/AGENTS.md` already exists and stays (real-stack agent doc).
+- Without a local Docker daemon, compose changes are verified via YAML parse + config
+  review, with full container-level proof on the target deploy host.
+- The old docs were replaced cleanly with the updated `docs/` suite.

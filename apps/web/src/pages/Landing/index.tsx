@@ -146,7 +146,7 @@ function HeroDashboard() {
               <span className="size-2.5 rounded-full bg-muted-foreground/30" />
             </div>
             <span className="ml-2 font-mono text-xs text-muted-foreground">
-              dash.lmntea.fun/app
+              ops.example.com/app
             </span>
           </div>
           <div className="rounded-full border border-status-success/40 bg-status-success/10 px-2 py-0.5 font-mono text-3xs font-medium text-status-success">

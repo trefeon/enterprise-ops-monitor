@@ -13,6 +13,13 @@ export default defineConfig(({ mode }) => {
   const rawBase = getEnv('VITE_API_URL');
   const proxyTarget = getEnv('VITE_API_PROXY_TARGET') || rawBase || 'http://localhost:3000';
   const target = String(proxyTarget).replace(/\/+$/, '');
+  const allowedHostsEnv = getEnv('ALLOWED_HOSTS');
+  const allowedHosts = allowedHostsEnv
+    ? allowedHostsEnv
+        .split(',')
+        .map((host) => host.trim())
+        .filter(Boolean)
+    : [];
 
   return {
     plugins: [react()],
@@ -22,7 +29,7 @@ export default defineConfig(({ mode }) => {
       },
     },
     server: {
-      allowedHosts: ['dash.lmntea.fun'],
+      ...(allowedHosts.length > 0 ? { allowedHosts } : {}),
       proxy: {
         // Frontend code calls '/api/*' when VITE_API_URL is not set.
         // Proxy keeps everything same-origin in dev, avoiding CORS issues.

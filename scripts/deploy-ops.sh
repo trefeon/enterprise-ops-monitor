@@ -9,10 +9,10 @@ YELLOW="\033[33m"
 CYAN="\033[36m"
 
 EXPECTED_ORIGIN="https://github.com/trefeon/enterprise-ops-monitor.git"
-DEFAULT_REMOTE_DIR="/home/trefeon/dev-portfolio/enterprise-ops-monitor"
+DEFAULT_REMOTE_DIR="${DEPLOY_DIR:-/opt/enterprise-ops-monitor}"
 DEFAULT_REF="master"
 
-host=""
+host="${DEPLOY_HOST:-}"
 remote_dir="$DEFAULT_REMOTE_DIR"
 mode=""
 deploy_ref="$DEFAULT_REF"
@@ -34,14 +34,14 @@ Usage: bash scripts/deploy-ops.sh --host <ssh-target> [--mode <demo|prod>] [opti
 Modes:
   demo (default)  Light PORTFOLIO DEMO: web + mock-api (docker-compose.yml).
                   No database, no .env, no DB_PASS/JWT_SECRET required.
-  prod            REAL FULL STACK — reference only, NOT deployed for the demo:
+  prod            REAL FULL STACK - reference only, NOT deployed for the demo:
                   web + Express API + PostgreSQL + autoheal
                   (docker-compose.full.yml). Requires .env with DB_PASS and
                   JWT_SECRET.
 
 Options:
-  --host <target>             SSH target, for example acerblue
-  --dir <path>                Remote repo path
+  --host <target>             SSH target (or set DEPLOY_HOST env var)
+  --dir <path>                Remote repo path (default: $DEFAULT_REMOTE_DIR or DEPLOY_DIR)
   --mode <demo|prod>          Deployment target stack (default: demo)
   --ref <branch|sha>          Origin branch or commit SHA to deploy (default: master)
   --strategy <git|rsync>      Git deploy by default; rsync is explicit fallback only
@@ -143,7 +143,7 @@ parse_args() {
 }
 
 validate_args() {
-  [ -n "$host" ] || die "--host is required"
+  [ -n "$host" ] || die "--host (or DEPLOY_HOST) is required"
   [ -n "$remote_dir" ] || die "--dir is required"
   if [ -z "$mode" ]; then
     mode="demo"
@@ -310,10 +310,10 @@ if [ -n "$dirty" ]; then
 fi
 
 if [ "$mode" = "demo" ]; then
-  echo "[info] demo mode: web + mock-api light stack — no .env, DB_PASS, or JWT_SECRET required"
+  echo "[info] demo mode: web + mock-api light stack - no .env, DB_PASS, or JWT_SECRET required"
 else
   echo "[warn] PROD MODE DEPLOYS THE REAL FULL STACK (reference only):"
-  echo "[warn]   docker-compose.full.yml — web + Express API + PostgreSQL + autoheal"
+  echo "[warn]   docker-compose.full.yml - web + Express API + PostgreSQL + autoheal"
   echo "[warn]   Requires DB_PASS and JWT_SECRET (and PostgreSQL)."
   if [ ! -f .env ]; then
     fail "remote .env is missing"
@@ -479,7 +479,7 @@ main() {
   validate_args
   if [ "$mode" = "prod" ]; then
     warn "================================================================"
-    warn "PROD MODE = REAL FULL STACK (docker-compose.full.yml) — REFERENCE"
+    warn "PROD MODE = REAL FULL STACK (docker-compose.full.yml) - REFERENCE"
     warn "ONLY, NOT DEPLOYED FOR THE PORTFOLIO DEMO."
     warn "Requires remote .env with DB_PASS and JWT_SECRET (Postgres stack)."
     warn "=================================================================="
